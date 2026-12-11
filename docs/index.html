@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MADD Timebank Audit — Sincron HR</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--navy:#044A61;--orange:#F48220;--bluegray:#9FB4C0;--gray:#D9D9D9;--ink:#1A2A33;--muted:#5D6F7A;--bg:#F4F7F9;--card:#fff;
+--red:#C62828;--red-soft:#FCE8E8;--green:#2E7D5B;--green-soft:#E3F2EA;--amber:#B26A00;--amber-soft:#FFF3DC;--line:#E3E9ED}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.45;font-variant-numeric:tabular-nums}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+.apphead{background:var(--navy);color:#fff;border-radius:14px;padding:20px 24px;position:relative;overflow:hidden;margin-bottom:16px}
+.apphead:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--orange)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--orange);position:relative;flex:none}
+.mark:after{content:"";position:absolute;inset:6px;border-radius:3px;background:var(--navy)}
+.brand small{font-weight:500;color:var(--bluegray)}
+.apphead h1{margin:10px 0 4px;font-size:24px}
+.apphead p{margin:0;color:#DCE7EC}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2:before{content:"";width:4px;height:16px;background:var(--orange);border-radius:2px}
+.step{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px;margin-right:2px}
+.disclaimer{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:8px;padding:10px 14px;color:#5a3d00;margin-bottom:16px;font-size:13px}
+.privacy{background:#EEF4F7;border-left:4px solid var(--navy);border-radius:8px;padding:10px 14px;color:var(--navy);font-size:13px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;padding:9px 10px;border:1px solid #C9D4DB;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input[readonly]{background:#F1F4F6;color:var(--muted)}
+textarea{min-height:60px;resize:vertical}
+.check{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:12px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--ink)}
+.check input{margin-top:3px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--navy);color:#fff}
+.btn.orange{background:var(--orange)} .btn.ghost{background:#fff;color:var(--navy);border:1px solid #C9D4DB}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.drop{border:2px dashed #B7C6CF;border-radius:12px;padding:22px;text-align:center;color:var(--muted);cursor:pointer;background:#FAFCFD}
+.drop.over{border-color:var(--orange);background:#FFF8F1}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.thumb{font-size:12px;background:#EEF4F7;border-radius:6px;padding:4px 8px;color:var(--navy)}
+.progress{height:8px;background:#E9EEF1;border-radius:4px;overflow:hidden;margin-top:12px;display:none}
+.progress span{display:block;height:100%;width:0;background:var(--orange);transition:width .2s}
+.status{font-size:13px;color:var(--muted);margin-top:6px}
+.warn{background:var(--amber-soft);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#5a3d00}
+.warn ul{margin:4px 0 0;padding-left:18px}
+.err{background:var(--red-soft);color:var(--red);border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:600;padding:7px 6px;border-bottom:2px solid var(--navy);white-space:nowrap}
+td{padding:6px;border-bottom:1px solid #EDF1F3;vertical-align:middle}
+.rv input,.rv select{padding:5px 6px;font-size:13px}
+.rv select[data-f=status]{min-width:110px}.rv select[data-f=type]{min-width:150px}.rv input[type=date]{min-width:140px}
+.rv input[type=number]{width:70px}
+.rv td.cnt{font-size:12px;white-space:nowrap}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.ok{background:var(--green-soft);color:var(--green)} .tag.no{background:#EEF1F3;color:var(--muted)} .tag.flag{background:var(--amber-soft);color:var(--amber)}
+tr.excluded td{opacity:.55}
+.del{background:none;border:0;color:var(--red);cursor:pointer;font-size:16px}
+.hidden{display:none!important}
+/* report */
+#report .rhead{background:var(--navy);color:#fff;border-radius:14px 14px 0 0;padding:22px 26px;position:relative;overflow:hidden}
+#report .rhead:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--orange)}
+#report h1{margin:14px 0 2px;font-size:26px}
+#report .emp{font-size:16px;color:#E6EEF2}
+#report .meta{background:var(--card);border-radius:0 0 14px 14px;padding:14px 26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 24px;border:1px solid var(--line);border-top:0}
+#report .meta span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+#report .meta b{font-weight:600;color:var(--navy)}
+#report .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+#report .tile{background:var(--card);border-radius:12px;padding:16px 18px;border:1px solid var(--line);border-top:4px solid var(--navy)}
+#report .tile.per{border-top-color:var(--orange)} #report .tile.comp{border-top-color:var(--bluegray)}
+#report .tlabel{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600}
+#report .tbig{font-size:30px;font-weight:700;margin:4px 0 0;color:var(--navy)}
+#report .tbig.over{color:var(--red)} #report .tbig.verify,#report .tbig.low{color:var(--amber)}
+#report .tsub{color:var(--muted);font-size:12.5px}
+#report .tdays{color:var(--navy);font-size:13px;font-weight:600;margin-top:2px}
+#report .bar{height:6px;background:#E9EEF1;border-radius:4px;margin-top:10px;overflow:hidden}
+#report .bar span{display:block;height:100%;background:var(--navy);border-radius:4px}
+#report .bar span.over{background:var(--red)} #report .bar span.low{background:var(--orange)}
+#report .alert{background:var(--red-soft);color:var(--red);border-left:4px solid var(--red);padding:10px 14px;border-radius:8px;margin-bottom:16px}
+#report section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+#report h2{margin:0 0 12px;font-size:16px;color:var(--navy);display:flex;align-items:center;gap:8px}
+#report h2:before{content:"";width:4px;height:16px;background:var(--orange);border-radius:2px}
+#report th{font-size:11.5px;padding:8px 10px}
+#report td{padding:9px 10px;vertical-align:top}
+#report th.num,#report td.num{text-align:right}
+#report tr.zero td{color:#9AA8B0}
+#report tfoot td{font-weight:700;border-top:2px solid var(--navy);border-bottom:0;color:var(--navy)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.dot.vac{background:var(--navy)} .dot.per{background:var(--orange)} .dot.comp{background:var(--bluegray)}
+#report .mini{font-size:11.5px;color:var(--muted)}
+#report .bal{font-weight:700;font-size:15px;color:var(--navy)}
+#report .bal .over{color:var(--red)} #report .bal .verify,#report .bal .low{color:var(--amber)}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:var(--green)} .pill.over{background:var(--red-soft);color:var(--red)} .pill.verify,.pill.low{background:var(--amber-soft);color:var(--amber)}
+#report .combined{margin-top:12px;padding:10px 12px;background:#EEF4F7;border-radius:8px;color:var(--navy)}
+#report ul{margin:0;padding-left:18px} #report li{margin:6px 0;color:#3A4B55}
+#report .rfoot{text-align:center;color:var(--muted);font-size:12px;margin-top:14px}
+#report .rdisc{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px}
+.appfoot{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media (max-width:640px){#report .tiles{grid-template-columns:1fr}.hide-sm{display:none}}
+@media print{
+  body{background:#fff}
+  .noprint{display:none!important}
+  .wrap{padding:0;max-width:none}
+  #report section,#report .tile{break-inside:avoid}
+  @page{size:Letter;margin:.4in}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="apphead noprint">
+  <div class="brand"><span class="mark"></span>Sincron HR <small>for MADD</small></div>
+  <h1>MADD Timebank Audit</h1>
+  <p>Upload an employee's leave-request screenshots from Sincron HR Pro and get a branded audit of leave used and hours remaining.</p>
+</div>
+
+<div class="disclaimer noprint"><b>Disclaimer:</b> This tool is for audit support only. It reads screenshots automatically and may misread values, so always check the review table before you generate a report. Verify every result against Sincron HR Pro before making payroll, entitlement or disciplinary decisions. Entitlements are based on MADD's split-group configuration in Sincron HR Pro.</div>
+<div class="privacy noprint"><b>Privacy:</b> Everything happens in your browser. Screenshots and employee details are never uploaded, stored or sent anywhere. Request comments (Obs) are never included in the report.</div>
+
+<div class="card noprint" id="step1">
+  <h2><span class="step">1</span> Employee details</h2>
+  <div class="grid">
+    <div><label for="org">Organization</label><input type="text" id="org" value="MADD" readonly></div>
+    <div><label for="emp">Employee name</label><input type="text" id="emp" placeholder="e.g. Jane Doe"></div>
+    <div><label for="year">Audit year</label><input type="number" id="year" min="2020" max="2100"></div>
+    <div><label for="start">Start date (optional)</label><input type="date" id="start"></div>
+  </div>
+  <div style="margin-top:12px"><label for="group">COR Function (split group)</label><select id="group"></select></div>
+  <label class="check"><input type="checkbox" id="carry"> Count approved requests in the first week of the following year toward this audit year (only when the employee's comments or the Executive Director confirm it).</label>
+  <label class="check"><input type="checkbox" id="prior"> Count approved requests in the first week of this audit year toward the previous year (only when confirmed).</label>
+</div>
+
+<div class="card noprint" id="step2">
+  <h2><span class="step">2</span> Upload leave-request screenshots</h2>
+  <div class="drop" id="drop">Drag and drop screenshots here, or <b>click to choose files</b>.<br><span style="font-size:12px">Include every page of the employee's Requests list for the year, including next-year rows. Overlapping screenshots are fine.</span>
+    <input type="file" id="files" accept="image/*" multiple class="hidden">
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+  <div class="btns"><button class="btn" id="readBtn" disabled>Read screenshots</button><button class="btn ghost" id="manualBtn">Enter requests manually</button></div>
+  <div class="progress" id="prog"><span></span></div>
+  <div class="status" id="ocrStatus"></div>
+</div>
+
+<div class="card noprint hidden" id="step3">
+  <h2><span class="step">3</span> Review the requests</h2>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">Compare this table with your screenshots and correct anything misread. Only <b>Approved</b> requests with <b>Include</b> ticked are counted. Half-days are 4 h and full days are usually 8 h.</p>
+  <div id="reviewWarn"></div>
+  <div class="tablewrap"><table class="rv"><thead><tr><th>Include</th><th>#</th><th>Status</th><th>Start</th><th>End</th><th>Type</th><th>Hours</th><th>Counted?</th><th></th></tr></thead><tbody id="rvBody"></tbody></table></div>
+  <div class="btns"><button class="btn ghost" id="addRow">+ Add row</button></div>
+  <div style="margin-top:14px"><label for="extra">Additional notes for the report (optional)</label><textarea id="extra" placeholder="e.g. Executive Director confirmed Jan 4–8, 2027 counts toward 2026."></textarea></div>
+  <div class="btns"><button class="btn orange" id="genBtn">Generate report</button></div>
+</div>
+
+<div class="hidden" id="out">
+  <div class="btns noprint" style="margin:0 0 14px"><button class="btn orange" id="pdfBtn">Download PDF</button><button class="btn" id="printBtn">Print</button><button class="btn ghost" id="editBtn">Back to review</button><button class="btn ghost" id="resetBtn">Start a new employee</button></div>
+  <div id="report"></div>
+</div>
+
+<div class="appfoot noprint">MADD Timebank Audit · built by <b>Sincron HR</b> · na.sincronhr.com · v1.0</div>
+</div>
+
+<script src="vendor/tesseract.min.js"></script>
+<script src="vendor/html2pdf.bundle.min.js"></script>
+<script>
+"use strict";
+// ---------------- MADD split groups (Sincron HR Pro configuration) ----------------
+// Each bank = main leave type + ½ AM bank + ½ PM bank. Personal: 40 + 8 + 8 = 56 h in every group. Comp: no annual credit.
+const GROUPS = [
+  ["Mgmt & Non-Mgmt", "Less than five years", 3, 80],
+  ["Mgmt & Non-Mgmt", "5-9 years", 4, 120],
+  ["Mgmt & Non-Mgmt", "10-19 years", 5, 160],
+  ["Mgmt & Non-Mgmt", "20+ years", 6, 200],
+  ["COO & Directors", "Less than five years", 4, 120],
+  ["COO & Directors", "5-9 years", 5, 160],
+  ["COO & Directors", "10-19 years", 6, 200],
+  ["COO & Directors", "20+ years", 7, 240],
+  ["CEO", "Less than five years", 5, 160],
+  ["CEO", "5-9 years", 6, 200],
+  ["CEO", "10-19 years", 7, 240],
+  ["CEO", "20+ years", 8, 280],
+].map(([g, band, weeks, vac]) => ({ label: `MADD ${g} (${band} = ${weeks} weeks of vacation pay)`, vacMain: vac, weeks }));
+
+const TYPES = ["Vacation","Vacation ½ AM","Vacation ½ PM","Personal Leave","Personal ½ AM","Personal ½ PM","Comp","Comp ½ AM","Comp ½ PM"];
+const BANK = t => t.startsWith("Vacation") ? "vac" : t.startsWith("Personal") ? "per" : "comp";
+const STATUSES = ["Approved","Canceled","Refused","Pending"];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => Number.isInteger(+n) ? String(+n) : (+n).toFixed(1);
+const days = h => { const v = h / 8; return `${fmt(v)} day${Math.abs(v) === 1 ? "" : "s"}`; };
+const todayISO = () => new Date().toLocaleDateString("en-CA");
+const prettyDate = iso => { if (!iso) return ""; const [y,m,d] = iso.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString("en-CA", {month:"short", day:"numeric", year:"numeric"}); };
+
+// first week of a year: Jan 1 through the Sunday after the first Monday on/after Jan 1
+function firstWeekEnd(y) { const d = new Date(y, 0, 1); while (d.getDay() !== 1) d.setDate(d.getDate() + 1); d.setDate(d.getDate() + 6); return d.toLocaleDateString("en-CA"); }
+
+// ---------------- setup ----------------
+$("year").value = new Date().getFullYear();
+$("group").innerHTML = `<option value="">Select the split group from the employee's contract…</option>` + GROUPS.map((g, i) => `<option value="${i}">${esc(g.label)}</option>`).join("");
+
+let files = [];
+let rows = [];   // {include,num,status,start,end,type,hours,obsFlag,src}
+let rawUnparsed = [];
+
+const drop = $("drop"), fileInput = $("files");
+drop.onclick = () => fileInput.click();
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); addFiles(e.dataTransfer.files); };
+fileInput.onchange = () => { addFiles(fileInput.files); fileInput.value = ""; };
+function addFiles(list) {
+  for (const f of list) if (f.type.startsWith("image/")) files.push(f);
+  $("thumbs").innerHTML = files.map((f, i) => `<span class="thumb">${esc(f.name)} <a href="#" data-i="${i}" style="color:var(--red)">✕</a></span>`).join("");
+  $("thumbs").querySelectorAll("a").forEach(a => a.onclick = e => { e.preventDefault(); files.splice(+a.dataset.i, 1); addFiles([]); });
+  $("readBtn").disabled = files.length === 0;
+}
+
+// ---------------- OCR ----------------
+const STATUS_RE = /(Approved|Cancell?ed|Refused|Rejected|Pending(?:\s+Manager)?)/i;
+const DATE_RE = /(20\d\d)\s*-\s*(\d\d)\s*-\s*(\d\d)/g;
+function parseLine(line) {
+  const L = line.replace(/[|]/g, " ").replace(/\s+/g, " ").trim();
+  const sm = L.match(STATUS_RE); if (!sm) return null;
+  const dm = [...L.matchAll(DATE_RE)].slice(0, 2);
+  if (!dm.length) return null;
+  const dates = dm.map(m => `${m[1]}-${m[2]}-${m[3]}`);
+  const lastM = dm[dm.length - 1];
+  const afterDates = L.slice(lastM.index + lastM[0].length);
+  const tm = afterDates.match(/(Vacation|Personal(?:\s+Leave)?|Comp)\s*(1\s*[\/⁄lI|]\s*2|½|12)?\s*(am|pm|a\.m\.|p\.m\.)?\s*(\d+(?:[.,]\d+)?)\s*h\b(.*)$/i);
+  if (!tm) return null;
+  const base = tm[1].toLowerCase().startsWith("vac") ? "Vacation" : tm[1].toLowerCase().startsWith("per") ? "Personal" : "Comp";
+  const ampm = tm[3] ? (tm[3].toLowerCase().startsWith("a") ? "AM" : "PM") : null;
+  const half = !!(tm[2] || ampm);
+  let type = half ? `${base} ½ ${ampm || "AM"}` : (base === "Personal" ? "Personal Leave" : base);
+  const nm = L.match(/^(\d{1,3})\s+/);
+  let status = sm[1].toLowerCase();
+  status = status.startsWith("approv") ? "Approved" : status.startsWith("cancel") ? "Canceled" : status.startsWith("pend") ? "Pending" : "Refused";
+  const obs = tm[5] || "";
+  const yrs = [...obs.matchAll(/\b(20\d\d)\b/g)].map(m => m[1]);
+  const obsFlag = yrs.some(y => y !== dates[0].slice(0, 4)) || /prior|previous|last year|next year|bank/i.test(obs);
+  return { include: true, num: nm ? +nm[1] : null, status, start: dates[0], end: dates[1] || "", type, hours: parseFloat(tm[4].replace(",", ".")), obsFlag };
+}
+
+let worker = null;
+async function getWorker(onProg) {
+  if (worker) return worker;
+  const base = new URL("vendor/", location.href).href;
+  worker = await Tesseract.createWorker("eng", 1, {
+    workerPath: base + "worker.min.js", corePath: base + "core/", langPath: base + "lang/", gzip: true,
+    logger: m => onProg && onProg(m),
+  });
+  await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+  return worker;
+}
+
+$("readBtn").onclick = async () => {
+  const btn = $("readBtn"); btn.disabled = true;
+  const prog = $("prog"), bar = prog.querySelector("span"), st = $("ocrStatus");
+  prog.style.display = "block"; rows = []; rawUnparsed = [];
+  try {
+    st.textContent = "Loading the text reader (first time only)…";
+    const w = await getWorker();
+    const byNum = new Map(); const noNum = [];
+    for (let i = 0; i < files.length; i++) {
+      st.textContent = `Reading screenshot ${i + 1} of ${files.length}…`;
+      bar.style.width = `${(i / files.length) * 100}%`;
+      const img = await upscale(files[i]);
+      const { data } = await w.recognize(img);
+      // every line with a date is one table row, in order
+      const seq = [];
+      for (const line of data.text.split("\n")) {
+        if (!/20\d\d\s*-\s*\d\d\s*-\s*\d\d/.test(line)) continue;
+        const r = parseLine(line);
+        seq.push(r || { unparsed: line.replace(/\s+/g, " ").trim().slice(0, 90) });
+      }
+      // row numbers are consecutive within a screenshot: use the most common (number − position) offset
+      const counts = new Map();
+      seq.forEach((r, k) => { if (r.num != null) { const o = r.num - k; counts.set(o, (counts.get(o) || 0) + 1); } });
+      let best = null, bestN = 0; counts.forEach((n, o) => { if (n > bestN) { best = o; bestN = n; } });
+      const reliable = best != null && bestN >= Math.max(2, Math.ceil(seq.filter(r => r.num != null).length / 2));
+      seq.forEach((r, k) => {
+        const n = reliable ? k + best : (r.num ?? null);
+        if (r.unparsed) { rawUnparsed.push((n != null ? `Row ${n}: ` : "") + r.unparsed); return; }
+        r.num = n; r.src = i + 1;
+        if (n != null) {
+          if (byNum.has(n)) { const p = byNum.get(n); if (p.start !== r.start || p.type !== r.type || p.hours !== r.hours || p.status !== r.status) p.conflict = true; }
+          else byNum.set(n, r);
+        } else noNum.push(r);
+      });
+    }
+    // drop unreadable lines whose row was read correctly in another screenshot
+    rawUnparsed = rawUnparsed.filter(u => { const m = u.match(/^Row (\d+):/); return !(m && byNum.has(+m[1])); });
+    rows = [...byNum.values()].sort((a, b) => a.num - b.num).concat(noNum);
+    bar.style.width = "100%";
+    st.textContent = `Found ${rows.length} request${rows.length === 1 ? "" : "s"} in ${files.length} screenshot${files.length === 1 ? "" : "s"}. Please review them below.`;
+    showReview();
+  } catch (e) {
+    st.innerHTML = `<span style="color:var(--red)">Could not read the screenshots (${esc(e.message || e)}). You can enter requests manually.</span>`;
+  } finally { btn.disabled = files.length === 0; }
+};
+
+// upscale small screenshots so text is ~ 2x for better recognition
+function upscale(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = img.width < 1800 ? 2 : 1;
+      const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+      // black-and-white conversion improves recognition of thin digits (e.g. "41", "8h")
+      const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+      for (let k = 0; k < a.length; k += 4) { const v = (0.299 * a[k] + 0.587 * a[k + 1] + 0.114 * a[k + 2]) < 170 ? 0 : 255; a[k] = a[k + 1] = a[k + 2] = v; }
+      g.putImageData(d, 0, 0);
+      URL.revokeObjectURL(img.src); res(c);
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+
+$("manualBtn").onclick = () => { if (!rows.length) rows.push(blankRow()); showReview(); };
+$("addRow").onclick = () => { rows.push(blankRow()); renderReview(); };
+function blankRow() { return { include: true, num: null, status: "Approved", start: "", end: "", type: "Vacation", hours: 8, obsFlag: false, manual: true }; }
+
+// ---------------- review ----------------
+function showReview() { $("step3").classList.remove("hidden"); renderReview(); $("step3").scrollIntoView({ behavior: "smooth" }); }
+
+function classify(r, year, carry, prior) {
+  if (!r.include) return ["no", "Excluded by you"];
+  if (r.status !== "Approved") return ["no", r.status];
+  if (!r.start) return ["no", "No date"];
+  const y = +r.start.slice(0, 4);
+  if (y === year) {
+    if (prior && r.start <= firstWeekEnd(year)) return ["no", `Counted in ${year - 1}`];
+    return ["ok", `Counted in ${year}`];
+  }
+  if (y === year + 1 && r.start <= firstWeekEnd(year + 1)) return carry ? ["ok", `Counted in ${year} (carry-over)`] : ["no", `Belongs to ${year + 1}`];
+  return ["no", `Belongs to ${y}`];
+}
+
+function renderReview() {
+  const year = +$("year").value, carry = $("carry").checked, prior = $("prior").checked;
+  const flags = findFlags(year);
+  $("rvBody").innerHTML = rows.map((r, i) => {
+    const [k, txt] = classify(r, year, carry, prior);
+    const f = flags.rowFlags.get(i) || [];
+    return `<tr class="${k === "no" ? "excluded" : ""}" data-i="${i}">
+      <td><input type="checkbox" data-f="include" ${r.include ? "checked" : ""}></td>
+      <td>${r.num ?? "–"}</td>
+      <td><select data-f="status">${STATUSES.map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+      <td><input type="date" data-f="start" value="${r.start}"></td>
+      <td><input type="date" data-f="end" value="${r.end}"></td>
+      <td><select data-f="type">${TYPES.map(t => `<option ${t === r.type ? "selected" : ""}>${t}</option>`).join("")}</select></td>
+      <td><input type="number" step="0.5" min="0" data-f="hours" value="${r.hours}"></td>
+      <td class="cnt"><span class="tag ${k}">${esc(txt)}</span>${f.map(x => ` <span class="tag flag" title="${esc(x)}">⚑</span>`).join("")}</td>
+      <td><button class="del" title="Delete row" data-del="${i}">✕</button></td></tr>`;
+  }).join("");
+  $("rvBody").querySelectorAll("[data-f]").forEach(el => el.onchange = () => {
+    const i = +el.closest("tr").dataset.i, f = el.dataset.f;
+    rows[i][f] = f === "include" ? el.checked : f === "hours" ? parseFloat(el.value) || 0 : el.value;
+    renderReview();
+  });
+  $("rvBody").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); renderReview(); });
+  const w = [...flags.list];
+  if (rawUnparsed.length) w.push(`${rawUnparsed.length} line(s) contained a date but could not be read. Add them with “+ Add row” if they are leave requests: ${rawUnparsed.slice(0, 4).map(s => `“${esc(s.replace(/(\dh).*/, "$1"))}”`).join("; ")}${rawUnparsed.length > 4 ? "…" : ""}`);
+  $("reviewWarn").innerHTML = w.length ? `<div class="warn"><b>Check these before generating the report:</b><ul>${w.map(x => `<li>${x}</li>`).join("")}</ul></div>` : "";
+}
+["year", "carry", "prior"].forEach(id => $(id).addEventListener("change", () => { if (!$("step3").classList.contains("hidden")) renderReview(); }));
+
+function findFlags(year) {
+  const list = [], rowFlags = new Map();
+  const add = (i, m) => { if (!rowFlags.has(i)) rowFlags.set(i, []); rowFlags.get(i).push(m); };
+  const nums = rows.map(r => r.num).filter(n => n != null).sort((a, b) => a - b);
+  if (nums.length) {
+    const missing = []; for (let n = 1; n <= nums[nums.length - 1]; n++) if (!nums.includes(n)) missing.push(n);
+    if (missing.length) list.push(`Row number${missing.length > 1 ? "s" : ""} ${compress(missing)} ${missing.length > 1 ? "are" : "is"} missing. Make sure every screenshot is uploaded, or add the rows manually.`);
+  }
+  rows.forEach((r, i) => {
+    if (r.conflict) { add(i, "Read differently in two screenshots"); list.push(`Row ${r.num} was read differently in two screenshots. Check it carefully.`); }
+    if (r.obsFlag && r.status === "Approved") { add(i, "Comment mentions a year or bank"); list.push(`Row ${r.num ?? "?"} (${prettyDate(r.start)}): the comment mentions a year or a vacation bank. Check which year this request belongs to.`); }
+    if (r.status === "Pending" && r.include) list.push(`Row ${r.num ?? "?"} (${prettyDate(r.start)}) is still pending approval and will not be counted.`);
+    if (r.status === "Approved" && r.include && !r.type.includes("½") && r.hours === 4) add(i, "4 h on a full-day type");
+    if (r.status === "Approved" && r.include && r.type.includes("½") && r.hours !== 4) { add(i, "Half-day not 4 h"); list.push(`Row ${r.num ?? "?"} (${prettyDate(r.start)}) is a half-day type but shows ${r.hours} h.`); }
+  });
+  const ap = rows.map((r, i) => [r, i]).filter(([r]) => r.status === "Approved" && r.include && r.start);
+  for (let a = 0; a < ap.length; a++) for (let b = a + 1; b < ap.length; b++) {
+    const [r1, i1] = ap[a], [r2, i2] = ap[b];
+    if (r1.start === r2.start && BANK(r1.type) === BANK(r2.type) && !(r1.type.endsWith("AM") && r2.type.endsWith("PM")) && !(r1.type.endsWith("PM") && r2.type.endsWith("AM"))) {
+      add(i1, "Possible duplicate"); add(i2, "Possible duplicate");
+      list.push(`Possible duplicate: rows ${r1.num ?? "?"} and ${r2.num ?? "?"} are both approved ${BANK(r1.type) === "vac" ? "vacation" : BANK(r1.type) === "per" ? "personal" : "comp"} on ${prettyDate(r1.start)}.`);
+    }
+  }
+  return { list, rowFlags };
+}
+function compress(a) { const out = []; let s = a[0], p = a[0]; for (let i = 1; i <= a.length; i++) { if (a[i] === p + 1) { p = a[i]; continue; } out.push(s === p ? `${s}` : `${s}–${p}`); s = p = a[i]; } return out.join(", "); }
+
+// ---------------- report ----------------
+$("genBtn").onclick = () => {
+  const gi = $("group").value, emp = $("emp").value.trim();
+  const errs = [];
+  if (!emp) errs.push("Enter the employee's name.");
+  if (gi === "") errs.push("Select the split group (COR Function).");
+  if (!rows.some(r => r.status === "Approved" && r.include)) errs.push("There are no approved requests to count.");
+  let e = $("genErr"); if (!e) { e = document.createElement("div"); e.id = "genErr"; $("genBtn").parentNode.before(e); }
+  e.className = errs.length ? "err" : ""; e.innerHTML = errs.join("<br>");
+  if (errs.length) return;
+  $("report").innerHTML = buildReport();
+  $("out").classList.remove("hidden"); $("step3").classList.add("hidden"); $("step1").classList.add("hidden"); $("step2").classList.add("hidden");
+  $("out").scrollIntoView({ behavior: "smooth" });
+};
+
+function buildReport() {
+  const year = +$("year").value, carry = $("carry").checked, prior = $("prior").checked, today = todayISO();
+  const g = GROUPS[+$("group").value];
+  const ent = { vac: [g.vacMain, 20, 20], per: [40, 8, 8], comp: [0, 0, 0] };
+  const counted = rows.filter(r => classify(r, year, carry, prior)[0] === "ok");
+  const byType = Object.fromEntries(TYPES.map(t => [t, [0, 0]]));
+  counted.forEach(r => { byType[r.type][0]++; byType[r.type][1] += r.hours; });
+
+  const flags = findFlags(year);
+  const notes = [
+    "Half-day leave types (½ AM / ½ PM) are scheduling markers only. Their hours roll into the main Vacation, Personal and Comp banks, and their entitlements are added to the main bank's total.",
+    "Half-day requests are 4 hours; standard Vacation, Personal and Comp requests are usually full days (8 hours). Hours shown are the approved hours from Sincron HR Pro. Days are calculated on an 8-hour work day.",
+    "Negative balances (shown in red) mean the employee has been approved for more hours than the split group allows for the year.",
+  ];
+  const banks = [["vac", "Vacation"], ["per", "Personal"], ["comp", "Comp"]].map(([key, label]) => {
+    const list = counted.filter(r => BANK(r.type) === key);
+    const used = list.reduce((s, r) => s + r.hours, 0);
+    const upcoming = list.filter(r => r.start > today).reduce((s, r) => s + r.hours, 0);
+    const entitled = ent[key].reduce((a, b) => a + b, 0);
+    const bal = entitled - used;
+    let status;
+    if (key === "comp") status = used ? ["verify", "Needs comp-earned hours"] : ["ok", "No comp used"];
+    else if (bal < 0) status = ["over", `Over by ${fmt(-bal)} h (${days(-bal)})`];
+    else if (bal === 0) status = ["low", "Fully used"];
+    else if (bal / entitled <= 0.15) status = ["low", "Low balance"];
+    else status = ["ok", "Within entitlement"];
+    return { key, label, used, upcoming, reqs: list.length, entitled, bal, status, breakdown: key === "comp" ? "no annual credit — earned via overtime" : ent[key].join(" + ") };
+  });
+
+  // auto notes
+  for (const b of banks) {
+    if (b.key === "comp" || !b.upcoming) continue;
+    const taken = b.used - b.upcoming, left = b.entitled - taken;
+    notes.push(`${b.label}: ${fmt(b.upcoming)} h (${days(b.upcoming)}) is approved but not yet taken (dated after ${prettyDate(today)}) and is already counted. Taken so far is ${fmt(taken)} h, leaving ${fmt(left)} h (${days(left)}) as of today.`);
+  }
+  for (const b of banks) {
+    if (b.status[0] !== "over") continue;
+    notes.push(b.upcoming >= -b.bal
+      ? `${b.label} overage is caused by upcoming requests. It can be fixed by canceling or reassigning ${fmt(-b.bal)} h (${days(-b.bal)}) before they are taken.`
+      : `${b.label} overage has already happened (taken hours exceed the entitlement). Consider moving the extra ${fmt(-b.bal)} h to another available bank or to unpaid leave.`);
+  }
+  if (banks[2].used) notes.push(`*Comp has no annual credit in any split group. It is earned through overtime. The ${fmt(banks[2].used)} h used cannot be checked until the comp hours earned in ${year} are confirmed.`);
+  const fourOnFull = counted.filter(r => !r.type.includes("½") && r.hours === 4);
+  if (fourOnFull.length) notes.push(`Coding check: ${fourOnFull.map(r => prettyDate(r.start)).join(", ")} ${fourOnFull.length > 1 ? "are" : "is"} recorded as a full-day type with 4 h. ${fourOnFull.length > 1 ? "These" : "This"} would normally be entered as a ½ AM or ½ PM type. The hours are correct and are counted as recorded.`);
+  flags.list.filter(x => x.startsWith("Possible duplicate")).forEach(x => notes.push(x + " If one is a duplicate, cancel it in Sincron HR Pro."));
+  const nextYr = rows.filter(r => r.status === "Approved" && r.include && r.start && +r.start.slice(0, 4) === year + 1);
+  if (nextYr.length) {
+    const h = nextYr.reduce((s, r) => s + r.hours, 0);
+    notes.push(carry
+      ? `Carry-over applied: approved requests in the first week of ${year + 1} are counted against ${year}. Any later ${year + 1} requests are excluded.`
+      : `${nextYr.length} approved request${nextYr.length > 1 ? "s" : ""} dated in ${year + 1} (${fmt(h)} h / ${days(h)}) ${nextYr.length > 1 ? "are" : "is"} excluded and belong${nextYr.length > 1 ? "" : "s"} to the ${year + 1} entitlement.`);
+  }
+  if (prior) notes.push(`Approved requests in the first week of ${year} are counted against ${year - 1}, as confirmed.`);
+  const ex = {}; rows.forEach(r => { if (r.include && r.status !== "Approved") ex[r.status] = (ex[r.status] || 0) + 1; });
+  const exTxt = Object.entries(ex).map(([s, n]) => `${n} ${s.toLowerCase()} request${n > 1 ? "s" : ""}`);
+  if (exTxt.length) notes.push(`Excluded: ${exTxt.join(", ")}.`);
+  const nums = rows.map(r => r.num).filter(n => n != null);
+  const dates = rows.map(r => r.start).filter(Boolean).sort();
+  if (dates.length) notes.push(`Requests reviewed: ${nums.length ? `rows 1–${Math.max(...nums)}` : `${rows.length} rows`} (${prettyDate(dates[0])} – ${prettyDate(dates[dates.length - 1])}).`);
+  const extra = $("extra").value.trim(); if (extra) notes.push(esc(extra));
+
+  const tiles = banks.map(b => {
+    const cls = b.status[0];
+    let big, sub;
+    if (b.key === "comp") { big = `${fmt(b.used)} h`; sub = (b.used ? "used · balance needs comp-earned hours" : "used · no comp requests this year") + `<div class="tdays">${days(b.used)} used</div>`; }
+    else {
+      const neg = b.bal < 0;
+      big = `${neg ? "−" : ""}${fmt(Math.abs(b.bal))} h`;
+      sub = (neg ? `over · entitled to ${fmt(b.entitled)} h` : `remaining of ${fmt(b.entitled)} h`) +
+        (neg ? `<div class="tdays">${days(-b.bal)} over · entitled to ${days(b.entitled)}</div>` : `<div class="tdays">${days(b.bal)} remaining of ${days(b.entitled)}</div>`);
+    }
+    const pct = b.entitled ? Math.min(100, b.used / b.entitled * 100) : 0;
+    const bar = b.key === "comp" ? "" : `<div class="bar"><span class="${cls}" style="width:${pct.toFixed(0)}%"></span></div>`;
+    return `<div class="tile ${b.key}"><div class="tlabel">${b.label}</div><div class="tbig ${cls}">${big}</div><div class="tsub">${sub}</div>${bar}</div>`;
+  }).join("");
+
+  const rows2 = banks.map(b => {
+    const [cls, txt] = b.status;
+    const neg = b.bal < 0 ? "−" : "";
+    const balTxt = b.key === "comp"
+      ? (b.used ? `<span class="verify">−${fmt(b.used)}*</span><div class="mini">−${days(b.used)}</div>` : `0<div class="mini">0 days</div>`)
+      : `<span class="${cls}">${neg}${fmt(Math.abs(b.bal))}</span><div class="mini">${neg}${days(Math.abs(b.bal))}</div>`;
+    return `<tr><td><span class="dot ${b.key}"></span><b>${b.label}</b></td>
+      <td class="num">${fmt(b.entitled)}<div class="mini">${days(b.entitled)} · ${b.breakdown}</div></td>
+      <td class="num hide-sm">${b.reqs}</td><td class="num">${fmt(b.used)}<div class="mini">${days(b.used)}</div></td>
+      <td class="num bal">${balTxt}</td><td><span class="pill ${cls}">${esc(txt)}</span></td></tr>`;
+  }).join("");
+
+  let totR = 0, totH = 0;
+  const rows1 = TYPES.map(t => { const [n, h] = byType[t]; totR += n; totH += h; const k = BANK(t);
+    return `<tr class="${n ? "" : "zero"}"><td><span class="dot ${k}"></span>${t}</td><td class="num">${n}</td><td class="num">${fmt(h)}</td><td class="num">${fmt(h / 8)}</td></tr>`; }).join("");
+
+  const over = banks.filter(b => b.status[0] === "over");
+  const alert = over.length ? `<div class="alert"><b>Overdrawn:</b> ${over.map(b => `${b.label} by ${fmt(-b.bal)} h (${days(-b.bal)})`).join("; ")}</div>` : "";
+  const startD = $("start").value;
+  let tenure = "";
+  if (startD) { const s = new Date(startD), t = new Date(); let yrs = t.getFullYear() - s.getFullYear(); if (t < new Date(t.getFullYear(), s.getMonth(), s.getDate())) yrs--; tenure = ` (${yrs} year${yrs === 1 ? "" : "s"})`; }
+  const period = carry ? `January 1, ${year} – first week of ${year + 1}` : `January 1 – December 31, ${year}`;
+
+  return `
+  <div class="rhead"><div class="brand"><span class="mark"></span>Sincron HR <small>MADD Timebank Audit</small></div>
+    <h1>Leave &amp; Timebank Audit — ${year}</h1><div class="emp">${esc($("emp").value.trim())} · MADD</div></div>
+  <div class="meta">
+    <div><span>COR Function (split group)</span><b>${esc(g.label)}</b></div>
+    <div><span>Audit period</span><b>${period}</b></div>
+    ${startD ? `<div><span>Start date</span><b>${prettyDate(startD)}${tenure}</b></div>` : ""}
+    <div><span>Prepared</span><b>${prettyDate(today)}</b></div>
+  </div>
+  <div class="tiles">${tiles}</div>${alert}
+  <section><h2>Hours remaining by timebank</h2>
+    <table><thead><tr><th>Timebank</th><th class="num">Entitled</th><th class="num hide-sm">Requests</th><th class="num">Used</th><th class="num">Remaining</th><th>Status</th></tr></thead><tbody>${rows2}</tbody></table>
+    <div class="mini" style="margin-top:8px">Hours, with days below (8-hour work day). Entitled = main bank + ½ AM bank + ½ PM bank, from the split group.</div></section>
+  <section><h2>Approved leaves by leave type</h2>
+    <table><thead><tr><th>Leave type</th><th class="num">Approved requests</th><th class="num">Approved hours</th><th class="num">Approved days</th></tr></thead><tbody>${rows1}</tbody>
+    <tfoot><tr><td>Total</td><td class="num">${totR}</td><td class="num">${fmt(totH)}</td><td class="num">${fmt(totH / 8)}</td></tr></tfoot></table>
+    <div class="combined">Combined totals: ${banks.map(b => `<b>${b.label}</b> ${fmt(b.used)} h (${days(b.used)})`).join(" · ")}</div></section>
+  <section><h2>Audit notes</h2><ul>${notes.map(n => `<li>${n}</li>`).join("")}</ul></section>
+  <div class="rfoot">Prepared with <b>Sincron HR Pro</b> · na.sincronhr.com · MADD Timebank Audit</div>
+  <div class="rdisc">For audit support only. Figures were read from screenshots of approved leave requests and should be verified against Sincron HR Pro before making payroll or entitlement decisions.</div>`;
+}
+
+// ---------------- output actions ----------------
+$("printBtn").onclick = () => window.print();
+$("pdfBtn").onclick = async () => {
+  const btn = $("pdfBtn"); btn.disabled = true; btn.textContent = "Preparing PDF…";
+  const name = ($("emp").value.trim() || "Employee").replace(/[^\w\- ]+/g, "").replace(/\s+/g, "_");
+  // render from a fixed-width copy pinned to the top-left so nothing is cropped
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:fixed;left:0;top:0;width:730px;z-index:-1;background:#F4F7F9;padding:0";
+  const clone = $("report").cloneNode(true); clone.id = "report"; $("report").id = "report-live";
+  holder.appendChild(clone); document.body.appendChild(holder);
+  const y = window.scrollY; window.scrollTo(0, 0);
+  try {
+    await html2pdf().set({
+      margin: [0.3, 0.3, 0.3, 0.3], filename: `MADD_Timebank_Audit_${$("year").value}_${name}.pdf`,
+      image: { type: "jpeg", quality: 0.95 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: "#F4F7F9", scrollX: 0, scrollY: 0, windowWidth: 730, x: 0, y: 0 },
+      jsPDF: { unit: "in", format: "letter", orientation: "portrait" }, pagebreak: { mode: ["css"], avoid: ["section", ".tile", "tr", "li", ".meta", ".rhead"] },
+    }).from(clone).save();
+  } finally {
+    holder.remove(); $("report-live").id = "report"; window.scrollTo(0, y);
+    btn.disabled = false; btn.textContent = "Download PDF";
+  }
+};
+$("editBtn").onclick = () => { $("out").classList.add("hidden"); ["step1", "step2", "step3"].forEach(id => $(id).classList.remove("hidden")); $("step3").scrollIntoView({ behavior: "smooth" }); };
+$("resetBtn").onclick = () => {
+  if (!confirmReset()) return;
+  files = []; rows = []; rawUnparsed = []; addFiles([]);
+  ["emp", "start", "extra"].forEach(id => $(id).value = ""); $("group").value = ""; $("carry").checked = $("prior").checked = false;
+  $("ocrStatus").textContent = ""; $("prog").style.display = "none";
+  $("out").classList.add("hidden"); $("step3").classList.add("hidden"); $("step1").classList.remove("hidden"); $("step2").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+// When embedded in the Sincron HR website (iframe), tell the parent page our height so it can resize the frame.
+// Only the page height is sent, never any employee data.
+if (window.parent !== window) {
+  const send = () => window.parent.postMessage({ maddAuditHeight: Math.ceil(document.documentElement.scrollHeight) }, "*");
+  new ResizeObserver(send).observe(document.body); window.addEventListener("load", send);
+}
+function confirmReset() { const b = $("resetBtn"); if (b.dataset.armed) { delete b.dataset.armed; b.textContent = "Start a new employee"; return true; } b.dataset.armed = 1; b.textContent = "Click again to clear everything"; setTimeout(() => { delete b.dataset.armed; b.textContent = "Start a new employee"; }, 4000); return false; }
+</script>
+</body>
+</html>

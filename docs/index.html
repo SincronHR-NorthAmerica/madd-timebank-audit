@@ -160,7 +160,7 @@ tr.excluded td{opacity:.55}
   <div id="report"></div>
 </div>
 
-<div class="appfoot noprint">MADD Timebank Audit · built by <b>Sincron HR</b> · na.sincronhr.com · v1.0</div>
+<div class="appfoot noprint">MADD Timebank Audit · built by <b>Sincron HR</b> · na.sincronhr.com · v1.1</div>
 </div>
 
 <script src="vendor/tesseract.min.js"></script>
@@ -268,8 +268,7 @@ $("readBtn").onclick = async () => {
     for (let i = 0; i < files.length; i++) {
       st.textContent = `Reading screenshot ${i + 1} of ${files.length}…`;
       bar.style.width = `${(i / files.length) * 100}%`;
-      const img = await upscale(files[i]);
-      const { data } = await w.recognize(img);
+      const data = await readImage(w, files[i]);
       // every line with a date is one table row, in order
       const seq = [];
       for (const line of data.text.split("\n")) {
@@ -296,26 +295,42 @@ $("readBtn").onclick = async () => {
     rawUnparsed = rawUnparsed.filter(u => { const m = u.match(/^Row (\d+):/); return !(m && byNum.has(+m[1])); });
     rows = [...byNum.values()].sort((a, b) => a.num - b.num).concat(noNum);
     bar.style.width = "100%";
-    st.textContent = `Found ${rows.length} request${rows.length === 1 ? "" : "s"} in ${files.length} screenshot${files.length === 1 ? "" : "s"}. Please review them below.`;
+    st.innerHTML = rows.length
+      ? `Found ${rows.length} request${rows.length === 1 ? "" : "s"} in ${files.length} screenshot${files.length === 1 ? "" : "s"}. Please review them below.`
+      : `<span style="color:var(--red)">No leave requests could be read. Make sure the screenshot shows the Requests table (Status, Period, Type, Duration columns), with the browser zoom at 100% or larger, then try again. You can also enter the requests manually.</span>`;
     showReview();
   } catch (e) {
     st.innerHTML = `<span style="color:var(--red)">Could not read the screenshots (${esc(e.message || e)}). You can enter requests manually.</span>`;
   } finally { btn.disabled = files.length === 0; }
 };
 
-// upscale small screenshots so text is ~ 2x for better recognition
-function upscale(file) {
+// Read one screenshot. Normal-size screenshots are read in black and white (best for thin digits).
+// If the text is small (e.g. a zoomed-out screenshot), it is re-read enlarged in colour, and the pass that finds more rows wins.
+async function readImage(w, file) {
+  const count = d => d.text.split("\n").filter(l => parseLine(l)).length;
+  const first = (await w.recognize(await upscale(file, 1, true))).data;
+  const hs = (first.words || []).filter(x => /Approved|Cancel|Refused|Pending|Vacation|Personal|Comp/i.test(x.text)).map(x => x.bbox.y1 - x.bbox.y0).sort((a, b) => a - b);
+  const h = hs.length ? hs[Math.floor(hs.length / 2)] : 0;
+  if (h >= 15 && count(first) > 0) return first;
+  const k = h ? Math.min(3, Math.max(2, 26 / h)) : 2;
+  const second = (await w.recognize(await upscale(file, k, false))).data;
+  return count(second) >= count(first) ? second : first;
+}
+
+function upscale(file, scale = 1, bw = true) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
-      const k = img.width < 1800 ? 2 : 1;
+      const k = Math.min(scale * (img.width < 1800 ? 2 : 1), 9000 / img.width);
       const c = document.createElement("canvas"); c.width = img.width * k; c.height = img.height * k;
       const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
       g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
-      // black-and-white conversion improves recognition of thin digits (e.g. "41", "8h")
-      const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
-      for (let k = 0; k < a.length; k += 4) { const v = (0.299 * a[k] + 0.587 * a[k + 1] + 0.114 * a[k + 2]) < 170 ? 0 : 255; a[k] = a[k + 1] = a[k + 2] = v; }
-      g.putImageData(d, 0, 0);
+      // black-and-white conversion improves recognition of thin digits (e.g. "41", "8h") on normal-size screenshots
+      if (bw) {
+        const d = g.getImageData(0, 0, c.width, c.height), a = d.data;
+        for (let q = 0; q < a.length; q += 4) { const v = (0.299 * a[q] + 0.587 * a[q + 1] + 0.114 * a[q + 2]) < 170 ? 0 : 255; a[q] = a[q + 1] = a[q + 2] = v; }
+        g.putImageData(d, 0, 0);
+      }
       URL.revokeObjectURL(img.src); res(c);
     };
     img.onerror = rej; img.src = URL.createObjectURL(file);
